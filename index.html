@@ -1,0 +1,566 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Test Interactif - Sécurité Réseau</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary: #2c3e50;
+            --secondary: #3498db;
+            --success: #27ae60;
+            --light: #ecf0f1;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+        }
+
+        header {
+            background: white;
+            padding: 2rem;
+            border-radius: 15px;
+            margin-bottom: 2rem;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            text-align: center;
+        }
+
+        h1 {
+            color: var(--primary);
+            margin-bottom: 0.5rem;
+            font-size: 2.2rem;
+        }
+
+        .subtitle {
+            color: var(--secondary);
+            font-size: 1.1rem;
+            margin-bottom: 1rem;
+        }
+
+        .progress-container {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            margin-top: 1.5rem;
+        }
+
+        .progress-bar {
+            flex: 1;
+            height: 8px;
+            background: #ddd;
+            border-radius: 10px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--secondary), var(--success));
+            width: 0%;
+            transition: width 0.3s;
+        }
+
+        .progress-text {
+            color: var(--primary);
+            font-weight: bold;
+            min-width: 60px;
+            text-align: right;
+        }
+
+        .main-content {
+            display: flex;
+            gap: 2rem;
+        }
+
+        .sidebar {
+            width: 250px;
+            background: white;
+            border-radius: 15px;
+            padding: 1.5rem;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            height: fit-content;
+            position: sticky;
+            top: 20px;
+        }
+
+        .sidebar h3 {
+            color: var(--primary);
+            margin-bottom: 1rem;
+            font-size: 1.1rem;
+        }
+
+        .chapter-filter {
+            display: flex;
+            flex-direction: column;
+            gap: 0.8rem;
+        }
+
+        .filter-btn {
+            padding: 0.8rem;
+            border: 2px solid #ddd;
+            background: white;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-weight: 500;
+            color: var(--primary);
+        }
+
+        .filter-btn:hover {
+            border-color: var(--secondary);
+            background: #f9f9f9;
+        }
+
+        .filter-btn.active {
+            background: var(--secondary);
+            color: white;
+            border-color: var(--secondary);
+        }
+
+        .question-card {
+            background: white;
+            border-radius: 15px;
+            padding: 2.5rem;
+            margin-bottom: 2rem;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            display: none;
+            animation: slideIn 0.4s;
+            flex: 1;
+        }
+
+        .question-card.active {
+            display: block;
+        }
+
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateX(20px); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+
+        .question-number {
+            color: var(--secondary);
+            font-weight: bold;
+            font-size: 0.9rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .question-chapter {
+            display: inline-block;
+            background: #e8f4f8;
+            color: var(--secondary);
+            padding: 0.3rem 0.8rem;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: bold;
+            margin-bottom: 1rem;
+        }
+
+        .question-chapter.acl {
+            background: #e8f5e9;
+            color: var(--success);
+        }
+
+        .question-chapter.firewall {
+            background: #fff3e0;
+            color: #f39c12;
+        }
+
+        .question-chapter.ids {
+            background: #fce4ec;
+            color: #e91e63;
+        }
+
+        .question-text {
+            font-size: 1.2rem;
+            color: var(--primary);
+            margin-bottom: 1.5rem;
+            line-height: 1.6;
+        }
+
+        .question-type {
+            display: inline-block;
+            background: var(--light);
+            color: var(--primary);
+            padding: 0.4rem 0.8rem;
+            border-radius: 5px;
+            font-size: 0.85rem;
+            margin-bottom: 1.5rem;
+            font-weight: 500;
+        }
+
+        .question-hint {
+            background: #fff3cd;
+            border-left: 4px solid #f39c12;
+            padding: 1rem;
+            margin-bottom: 1.5rem;
+            border-radius: 5px;
+            color: #856404;
+            font-size: 0.95rem;
+        }
+
+        .solution-container {
+            margin-top: 2rem;
+        }
+
+        .solution-btn {
+            background: var(--secondary);
+            color: white;
+            border: none;
+            padding: 1rem 2rem;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 1rem;
+            font-weight: bold;
+            transition: all 0.3s;
+            width: 100%;
+        }
+
+        .solution-btn:hover {
+            background: #2980b9;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(52, 152, 219, 0.3);
+        }
+
+        .solution-content {
+            display: none;
+            background: #f9f9f9;
+            border-left: 5px solid var(--secondary);
+            padding: 1.5rem;
+            margin-top: 1.5rem;
+            border-radius: 8px;
+            animation: fadeIn 0.3s;
+        }
+
+        .solution-content.show {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        .solution-title {
+            color: var(--secondary);
+            font-weight: bold;
+            margin-bottom: 0.8rem;
+            font-size: 1.1rem;
+        }
+
+        .solution-text {
+            color: #333;
+            line-height: 1.8;
+            font-size: 0.95rem;
+        }
+
+        .nav-buttons {
+            display: flex;
+            gap: 1rem;
+            margin-top: 2rem;
+        }
+
+        .nav-btn {
+            flex: 1;
+            padding: 1rem;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: bold;
+            font-size: 1rem;
+            transition: all 0.3s;
+        }
+
+        .nav-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .nav-btn.prev {
+            background: var(--light);
+            color: var(--primary);
+        }
+
+        .nav-btn.next {
+            background: var(--secondary);
+            color: white;
+        }
+
+        .nav-btn.next:hover:not(:disabled) {
+            background: #2980b9;
+            transform: translateX(5px);
+        }
+
+        .stats {
+            background: white;
+            border-radius: 15px;
+            padding: 1.5rem;
+            margin-bottom: 2rem;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 1rem;
+        }
+
+        .stat-item {
+            text-align: center;
+            padding: 1rem;
+        }
+
+        .stat-number {
+            font-size: 2rem;
+            font-weight: bold;
+            color: var(--secondary);
+        }
+
+        .stat-label {
+            color: #666;
+            font-size: 0.9rem;
+            margin-top: 0.3rem;
+        }
+
+        @media (max-width: 768px) {
+            .main-content { flex-direction: column; }
+            .sidebar { width: 100%; position: static; }
+            .stats { grid-template-columns: 1fr; }
+        }
+
+        .end-screen {
+            display: none;
+            background: white;
+            border-radius: 15px;
+            padding: 3rem;
+            text-align: center;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+
+        .end-screen.show {
+            display: block;
+        }
+
+        .end-screen h2 {
+            color: var(--primary);
+            font-size: 2rem;
+            margin-bottom: 1rem;
+        }
+
+        .final-score {
+            font-size: 3rem;
+            font-weight: bold;
+            color: var(--secondary);
+            margin: 1rem 0 2rem 0;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🧪 Test Interactif - Sécurité Réseau</h1>
+            <p class="subtitle">ACL • Pare-feu • IDS/IPS</p>
+            <div class="progress-container">
+                <div class="progress-bar">
+                    <div class="progress-fill" id="progressFill"></div>
+                </div>
+                <div class="progress-text"><span id="currentQuestion">1</span>/<span id="totalQuestions">50</span></div>
+            </div>
+        </header>
+
+        <div class="stats">
+            <div class="stat-item">
+                <div class="stat-number">50</div>
+                <div class="stat-label">Questions</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-number" id="currentNum">1</div>
+                <div class="stat-label">Question actuelle</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-number" id="percent">0%</div>
+                <div class="stat-label">Progression</div>
+            </div>
+        </div>
+
+        <div class="main-content">
+            <aside class="sidebar">
+                <h3>📂 Chapitres</h3>
+                <div class="chapter-filter">
+                    <button class="filter-btn active" data-filter="all">Tous les chapitres</button>
+                    <button class="filter-btn" data-filter="acl">ACL (17 Q)</button>
+                    <button class="filter-btn" data-filter="firewall">Pare-feu (17 Q)</button>
+                    <button class="filter-btn" data-filter="ids">IDS/IPS (16 Q)</button>
+                </div>
+            </aside>
+
+            <main class="main-section" style="flex: 1;">
+                <div id="questionsContainer"></div>
+                <div id="endScreen" class="end-screen">
+                    <h2>Bravo! Quiz Terminé</h2>
+                    <p style="color: #666; font-size: 1.1rem; margin-bottom: 2rem;">Vous avez visualisé toutes les questions et solutions.</p>
+                    <button id="restartBtn" style="background: var(--secondary); color: white; border: none; padding: 1rem 2rem; border-radius: 8px; cursor: pointer; font-weight: bold;">Recommencer</button>
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <script>
+        let questionsData = [
+            { chapter: "acl", type: "Définition", question: "Qu'est-ce qu'une ACL (Access Control List) et quel est son rôle fondamental?", hint: "Filtre de sécurité sur routeur", solution: "Une ACL est une liste de règles utilisée sur un routeur ou switch pour autoriser (permit) ou refuser (deny) le trafic réseau selon des critères spécifiques (IP source, IP destination, protocole, ports)." },
+            { chapter: "acl", type: "Différence", question: "Différence entre ACL Standard et ACL Étendue?", hint: "Un filtre plus granulaire", solution: "ACL Standard: filtre UNIQUEMENT l'IP source (numéros 1-99). ACL Étendue: filtre IP source, destination, protocole ET ports (numéros 100-199). Étendue est plus puissante et granulaire." },
+            { chapter: "acl", type: "Concept", question: "Qu'est-ce qu'un Wildcard Mask et comment fonctionne-t-il?", hint: "Inverse du masque de sous-réseau", solution: "Le Wildcard Mask est l'inverse du masque de sous-réseau. 0 = le bit DOIT correspondre. 1 = le bit est IGNORÉ. Exemple: 0.0.0.255 signifie les 3 premiers octets doivent être identiques, le dernier peut être n'importe quel nombre." },
+            { chapter: "acl", type: "Fonctionnement", question: "Comment une ACL évalue-t-elle un paquet quand il arrive?", hint: "De haut en bas, première correspondance appliquée", solution: "1. Paquet arrive sur interface. 2. Routeur compare aux règles ACL de HAUT en BAS. 3. PREMIÈRE règle correspondante est appliquée (permit ou deny). 4. Règles suivantes ne sont PAS évaluées. 5. Si aucune correspondance: deny implicite." },
+            { chapter: "acl", type: "Cas Pratique", question: "Écrivez une ACL Standard autorisant 192.168.1.0/24, bloquant le reste?", hint: "Permit, puis deny any", solution: "access-list 10 permit 192.168.1.0 0.0.0.255 / access-list 10 deny any. Numéro 10 = ACL Standard. Wildcard 0.0.0.255 = réseau complet." },
+            { chapter: "acl", type: "Cas Pratique", question: "ACL Étendue autorisant HTTP/HTTPS de 192.168.1.0 vers Internet?", hint: "Ports 80 et 443", solution: "access-list 101 permit tcp 192.168.1.0 0.0.0.255 any eq 80 / access-list 101 permit tcp 192.168.1.0 0.0.0.255 any eq 443 / access-list 101 deny ip any any" },
+            { chapter: "acl", type: "Différence", question: "Différence entre appliquer une ACL en IN vs OUT?", hint: "Entrée vs sortie", solution: "IN: contrôle le trafic qui ENTRE (arrive) par l'interface. OUT: contrôle le trafic qui SORT (quitte) par l'interface. Toujours penser au chemin du paquet." },
+            { chapter: "acl", type: "Concept", question: "Pourquoi ACL Standard proche destination et ACL Étendue proche source?", hint: "Efficacité et granularité", solution: "ACL Standard ne filtre que par IP source, moins efficace près source. ACL Étendue filtre par IP, proto, port, donc mieux de la mettre près source pour réduire le trafic inutile." },
+            { chapter: "acl", type: "Différence", question: "Qu'est-ce qu'une ACL Nominale vs Standard/Étendue?", hint: "Nom au lieu de numéro", solution: "ACL Nominale peut être Standard OU Étendue mais avec un NOM au lieu d'un NUMÉRO. Avantages: plus lisible, facile à maintenir, pas limité par numéros. Fonctionnellement identique, juste meilleure documentation." },
+            { chapter: "acl", type: "Scénario", question: "ERREUR: 'deny ip any any' puis 'permit tcp 192.168.1.0 any eq 80'?", hint: "Ordre critique", solution: "ERREUR GRAVE! Tout est bloqué dès la première règle. 'deny ip any any' bloque TOUT. La règle permit après ne sera JAMAIS évaluée. Correction: inverser l'ordre, permit d'abord, deny à la fin." },
+            { chapter: "acl", type: "Application", question: "Commandes pour vérifier qu'une ACL est appliquée correctement?", hint: "show commands et ping test", solution: "show access-lists, show ip access-lists, show running-config. Test: ping. Si OK = permit appliquée. Si KO/timeout = deny appliquée. Si Response Denied = deny explicite." },
+            { chapter: "acl", type: "Concept", question: "Pourquoi une ACL seule ne suffit pas pour sécurité complète?", hint: "Pas de session, pas d'attaques", solution: "ACL seule: pas d'analyse de session (stateless), pas d'inspection applicative, pas de détection d'attaques. Une injection SQL peut passer si HTTP autorisé. Un pare-feu et IDS/IPS sont nécessaires en complement." },
+            { chapter: "acl", type: "Cas Pratique", question: "Réseau 192.168.2.0 accède UNIQUEMENT serveur 10.0.0.5 port 443, rien d'autre?", hint: "host keyword pour adresse précise", solution: "access-list 102 permit tcp 192.168.2.0 0.0.0.255 host 10.0.0.5 eq 443 / access-list 102 deny ip any any. 'host' = adresse IP précise (0.0.0.0 wildcard)." },
+            { chapter: "acl", type: "Concept", question: "Pourquoi 'deny any implicite' à fin ACL est bonne pratique sécurité?", hint: "Moindre privilège", solution: "Chaque ACL se termine implicitement par 'deny any'. Respecte le MOINDRE PRIVILÈGE: seul ce qui est explicitement autorisé passe. Plus sûr que d'autoriser par défaut. Bonne pratique: écrire explicitement 'deny any'." },
+            { chapter: "acl", type: "Différence", question: "Différence sécurité: 'permit ip any any' vs 'permit tcp 192.168.1.0 0.0.0.255 any eq 80'?", hint: "L'une dangereuse, l'autre safe", solution: "'permit ip any any' = AUTORISE TOUT trafic de PARTOUT. Très dangereux. 'permit tcp 192.168.1.0 0.0.0.255 any eq 80' = UNIQUEMENT TCP depuis 192.168.1.0 sur port 80. Très restrictif et sécurisé. Plus spécifique = mieux." },
+            { chapter: "acl", type: "Scénario", question: "ACL bloquant Facebook ne fonctionne pas. Causes possibles?", hint: "Ordre, IN/OUT, interface, alias", solution: "Causes: 1) 'Permit Any' AVANT la règle Block. 2) ACL en OUT au lieu de IN. 3) Appliquée mauvaise interface. 4) IP Facebook incorrecte. 5) Bloquer TCP 80 mais Facebook utilise 443. Vérifier: show access-lists et l'ordre." },
+
+            { chapter: "firewall", type: "Définition", question: "Définissez un pare-feu et ses 3 rôles principaux?", hint: "Filtrer, inspecter, autoriser/bloquer", solution: "Pare-feu: dispositif dédié sécurité placé entre segments réseau (Internet et LAN). Trois rôles: 1) FILTRER trafic. 2) INSPECTER paquets en profondeur. 3) AUTORISER ou BLOQUER selon politique sécurité." },
+            { chapter: "firewall", type: "Différence", question: "Comparez pare-feu et ACL sur 5 critères (analyse, lieu, inspection, ressources, coût)?", hint: "Stateless vs stateful", solution: "ACL: Stateless, routeur intégré, en-têtes seul, très peu ressources, gratuit. Pare-feu: Stateful, dispositif dédié, en-têtes+contenu, ressources modérées, coûteux. Pare-feu = bien plus intelligent." },
+            { chapter: "firewall", type: "Concept", question: "Pourquoi pare-feu STATEFUL supérieur à STATELESS?", hint: "État des connexions, trafic retour", solution: "Stateful SUIT L'ÉTAT des connexions. Si je demande page web (sortant), réponse rentre AUTOMATIQUEMENT sans règle explicite. Comprend contexte (SYN, ACK, etc). Stateless traite chaque paquet seul, comme ACL." },
+            { chapter: "firewall", type: "Concept", question: "Qu'est-ce pare-feu applicatif (Layer 7/NGFW) et supériorité?", hint: "Analyse HTTP, URL, payload", solution: "Layer 7 analyse le contenu applicatif complet (HTTP, FTP, DNS, SMTP). Peut bloquer application par son CONTENU, pas seulement son port. Exemple: bloquer Facebook même si HTTPS port 443 autorisé. Détecte injection SQL dans formulaires. Très puissant mais plus lent." },
+            { chapter: "firewall", type: "Comparaison", question: "Comparez 3 types filtrage (Stateless/Stateful/Applicatif)?", hint: "Performance, sécurité, meilleur compromis", solution: "Stateless: Perf⚡⚡⚡ Sécu=base. Stateful: Perf⚡⚡ Sécu=avancée. Applicatif: Perf⚡ Sécu=max. Meilleur compromis: STATEFUL (assez rapide, assez sécurisé)." },
+            { chapter: "firewall", type: "Cas Pratique", question: "pfSense: autoriser LAN Internet mais bloquer Facebook. Étapes?", hint: "Alias Facebook, puis règles bon ordre", solution: "1) Firewall>Aliases: créer alias FACEBOOK (IPs ou facebook.com). 2) Firewall>Rules>LAN: créer règle Block (interface LAN, dest FACEBOOK, ports 80+443). 3) IMPORTANT: cette règle AVANT 'Allow LAN any'! Sinon no effect." },
+            { chapter: "firewall", type: "Concept", question: "Pourquoi pare-feu 'couche sécurité comportementale intelligente' vs ACL?", hint: "Contexte, comportement", solution: "ACL filtre RÈGLES STATIQUES (IP, port). Pare-feu comprend COMPORTEMENT et CONTEXTE. Exemples: détecte force brute SSH (trop tentatives), scan ports (connexions non complétées), DDoS (trop connexions), injection SQL. Peut bloquer attaque qu'ACL autoriserait." },
+            { chapter: "firewall", type: "Fonctionnement", question: "Processus complet traitement paquet through stateful firewall?", hint: "Table d'état, sessions, automatique", solution: "1) Paquet arrive. 2) Firewall check si session CONNUE (table état). 3) Si oui: passe auto (même pas check règles). 4) Si NON: compare aux règles. 5) Si permit: crée session dans table. 6) Retour automatique autorisé sans règle explicite." },
+            { chapter: "firewall", type: "Avantages/Limites", question: "Citez 4 avantages et 3 limites pare-feu?", hint: "IDS/IPS intégré, VPN, ressources, config complexe", solution: "Avantages: filtrage stateful intelligent, inspection applicative, IDS/IPS intégré, gestion centralisée, VPN intégré, NAT/PAT avancé. Limites: faux positifs, config complexe, ressources élevées, coûteux, SPOF si tombe en panne." },
+            { chapter: "firewall", type: "Emplacements", question: "3 emplacements pare-feu possible réseau? Scénarios?", hint: "Internet-LAN, LAN-DMZ, segments internes", solution: "1) Internet (WAN) to LAN: périmètre, protège tout réseau. 2) LAN to DMZ: protège serveurs publics, les isole. 3) Entre segments internes: segmentation, protection données sensibles." },
+            { chapter: "firewall", type: "Concept", question: "Qu'est-ce segmentation réseau avec pare-feu et importance?", hint: "Zones de sécurité", solution: "Segmentation: diviser réseau en zones sécurité différentes (DMZ, LAN, LAN sensible, VPN). Contrôlées par pare-feu. Avantages: si zone compromise, attaquant ne peut pas accéder autres. Moindre privilège. Conformité audit. Isole services sensibles." },
+            { chapter: "firewall", type: "Cas Pratique", question: "pfSense: appliquer règle différente LAN vs WAN?", hint: "Interface définit direction", solution: "Règles LAN: contrôle ce qui SORT LAN vers Internet (bloquer sites, restrictions protocoles). Règles WAN: contrôle ce qui ENTRE d'Internet vers LAN (port forwarding, SSH externe, web public). L'interface indique la DIRECTION du trafic entrant." },
+            { chapter: "firewall", type: "Différence", question: "Différence ACL routeur vs ACL pare-feu?", hint: "Stateful, contenu, capacités", solution: "ACL Routeur: Stateless, en-têtes seul, numéros/noms. ACL Pare-feu (appelée règle): Stateful, peut analyser contenu, interface graphique, intégration IDS/IPS. Même nom, TRÈS différent techniquement. Pare-feu bien plus puissant." },
+            { chapter: "firewall", type: "Scénario", question: "Plusieurs règles pfSense mais certaines no effect. Causes?", hint: "Ordre, Apply Changes, interface, direction", solution: "Causes: 1) Règle permissive AVANT restrictive. 2) Oublié 'Apply Changes'. 3) Mauvaise interface. 4) Direction mal orientée. 5) Protocole erroné. Vérification: Firewall>Rules (vérifier ordre), Apply Changes cliqué, logs filtrage." },
+            { chapter: "firewall", type: "Concept", question: "Pourquoi pare-feu NÉCESSAIRE même avec ACL routeur?", hint: "Lacunes ACL", solution: "1) ACL stateless, pare-feu stateful. 2) ACL can't bloquer injection SQL, pare-feu oui. 3) ACL can't détecter scan ports, pare-feu oui. 4) ACL pas gestion centralisée. 5) ACL pas NAT/VPN. 6) ACL pas IDS/IPS. Les deux: premiers filtrage simple, pare-feu sécurité avancée." },
+            { chapter: "firewall", type: "Cas Pratique", question: "Serveur web DMZ. Règles pare-feu nécessaires (concepte)?", hint: "Internet>DMZ, DMZ>LAN, DMZ>WAN", solution: "1) WAN>DMZ: Allow, source=any, dest=web server, ports 80+443. 2) DMZ>LAN: Allow, source=web, dest=DB, port 3306. 3) LAN>DMZ: Allow/Block selon besoin. 4) DMZ>WAN: Block (serveur n'initie pas connexions). Résultat: Internet accède web, web accède BD, web ne peut pas Internet." },
+
+            { chapter: "ids", type: "Définition", question: "Définissez IDS et IPS. DIFFÉRENCE MAJEURE?", hint: "Détection vs prévention, passif vs actif", solution: "IDS: DÉTECTE comportements suspects. Analyse, détecte, ALERTE, journalise. NE FAIT RIEN d'autre. Passif. IPS: PRÉVIENT attaques. Détecte, BLOQUE, reset connexion, quarantaine, alerte, journalise. Actif. DIFFÉRENCE: IDS observe. IPS agit." },
+            { chapter: "ids", type: "Analogie", question: "Analogie IDS/IPS sécurité physique?", hint: "Caméra vs alarme", solution: "IDS = caméra surveillance. Enregistre cambriolage, crée preuves, mais NE PEUT RIEN FAIRE. Humain doit réagir après. IPS = système alarme avancé. Détecte intrusion IMMÉDIATEMENT, déclenche alarme, ferme portes auto, appelle police. Empêche attaque PENDANT." },
+            { chapter: "ids", type: "Fonctionnement", question: "Processus complet IDS/IPS quand détecte attaque?", hint: "Capture, analyse, comparaison, détection, action", solution: "1) Capture trafic. 2) Analyse paquets (en-têtes + contenu). 3) Compare aux règles/signatures/anomalies. 4) Détecte événement suspect. 5) ACTION: IDS=alerte+journalise. IPS=BLOQUE+reset+quarantine+alerte+journalise. 6) Admin notifié. 7) Reaction." },
+            { chapter: "ids", type: "Positionnement", question: "Pourquoi IDS et IPS placés différemment réseau?", hint: "Passif vs en ligne", solution: "IDS PASSIF: port miroir (SPAN). Reçoit copie trafic, ne modifie rien, zéro impact perf. Peut pas bloquer. IPS ACTIF (inline): EN LIGNE sur chemin trafic. Tous paquets passent, peut bloquer/rejeter/modifier. Impact perf possible. Raison: IDS observe seul. IPS doit bloquer." },
+            { chapter: "ids", type: "Concept", question: "Qu'est-ce détection par SIGNATURE? Avantages/inconvénients?", hint: "Attaques connues, antivirus-like", solution: "Détection: cherche patterns (signatures) d'attaques CONNUES. Comme antivirus. Exemple: signature 'DROP TABLE' dans HTTP = SQL injection. AVANTAGES: très précis, peu faux positifs, confirmé. INCONVÉNIENTS: inefficace zero-day, mises à jour régulières requises, attaquants contournent obfuscation." },
+            { chapter: "ids", type: "Concept", question: "Qu'est-ce détection par ANOMALIE? Avantages/inconvénients?", hint: "Apprentissage du normal", solution: "Détection: apprend comportement NORMAL réseau, détecte DÉVIATIONS. Machine learning/stats. Exemple: 1000 DNS requests différentes IPs = botnet suspect. AVANTAGES: détecte zero-day inconnus. INCONVÉNIENTS: faux positifs nombreux, apprentissage obligatoire, config complexe, tuning difficile." },
+            { chapter: "ids", type: "Comparaison", question: "Comparez signature vs anomalie (précision, couverture, faux positifs)?", hint: "Tableau comparatif", solution: "SIGNATURE: Attaques Connues=excellente, Inconnues=mauvaise, Faux Positifs=peu. ANOMALIE: Connues=bonne, Inconnues=excellente, Faux Positifs=beaucoup. MEILLEUR: utiliser LES DEUX. Signature fiable pour connu. Anomalie pour nouveau. Combiné=couverture maximale." },
+            { chapter: "ids", type: "Concept", question: "Pourquoi IDS/IPS intégré pare-feu plus efficace que séparé?", hint: "Contexte stateful, analyse profondeur", solution: "AVANTAGES INTÉGRÉ: 1) Pare-feu CONNAÎT état connexions autorisées. 2) IDS/IPS peut analyser UNIQUEMENT trafic autorisé. 3) Réduit faux positifs énormément. 4) Pare-feu a DÉJÀ décodé couches réseau, IDS/IPS se concentre applicatif. 5) Blocage immédiat au niveau pare-feu. 6) Une seule console gestion." },
+            { chapter: "ids", type: "Cas Pratique", question: "Comment IDS/IPS détecterait et bloquerait SCAN PORTS (Nmap)?", hint: "Signature SYN scan, blocage IP", solution: "Détection: reçoit série paquets SYN différents ports, non complétés. Signature='Scan SYN TCP'. Anomalie=trop tentatives échouées peu temps. ACTION IPS: 1) BLOQUE IP source. 2) RESET connexions. 3) ALERTE admin. 4) JOURNALISE (date, IP, ports, tentatives)." },
+            { chapter: "ids", type: "Cas Pratique", question: "Comment détecterait attaque FORCE BRUTE SSH?", hint: "Anomalie sessions, bannissement", solution: "Scénario: 100+ connexions SSH échouées 2 min même source. Détection: signature 'SSH Brute Force' (si connue), anomalie=trop tentatives échouées/min, stateful=connexions échouent. ACTION IPS: 1) BLOQUE IP (après X tentatives). 2) RESET SSH. 3) BANNISSEMENT TEMPORAIRE (15min-1h). 4) ALERTE CRITIQUE. 5) JOURNALISE complet." },
+            { chapter: "ids", type: "Cas Pratique", question: "Comment détecterait INJECTION SQL? Signatures/anomalies?", hint: "DROP TABLE, DELETE, syntaxe SQL", solution: "Scénario: paquet HTTP avec 'DROP TABLE users'. Détection SIGNATURE: cherche 'DROP TABLE', 'DELETE', 'UNION', 'OR 1=1', guillemets+SQL. Détection ANOMALIE: caractères SQL bizarres paramètres, syntaxe anormale. ACTION IPS: 1) BLOQUE paquet. 2) RESET connexion. 3) ALERTE CRITIQUE. 4) JOURNALISE payload exact, URL, IP." },
+            { chapter: "ids", type: "Concept", question: "Qu'est-ce FAUX POSITIF IDS/IPS et problèmes?", hint: "Trafic légitime bloqué", solution: "Faux positif: bloquer trafic LÉGITIME cru suspect. Exemple: test interne avec '<script>' bloqué. PROBLÈMES: 1) Frustration utilisateurs. 2) Surcharge logs, vraies attaques perdues. 3) Admins désactivent IDS/IPS pour éviter problèmes. 4) Fatigue alerte, personne lit alertes. SOLUTION: tuning seuils, whitelist apps, apprentissage long, révision alertes. Objectif:<5% faux positifs." },
+            { chapter: "ids", type: "Avantages/Limites", question: "Listez 4 avantages et 3 limites IDS/IPS?", hint: "Détection avancée, ressources, faux positifs", solution: "AVANTAGES: 1) Détection attaques sophistiquées (zero-day anomalie). 2) Visibilité complète trafic. 3) Réaction automatique (IPS). 4) Protection contre attaques que pare-feu autoriserait. LIMITES: 1) Faux positifs nombreux. 2) Config/tuning complexe. 3) Ressources CPU/RAM élevées. 4) Expertise sécurité requise. 5) Mises à jour signatures régulières." },
+            { chapter: "ids", type: "Concept", question: "Comparez Snort et Suricata. Pourquoi Suricata privilégiée pfSense?", hint: "Multithread, capacités IPS", solution: "SNORT: open source+premium, moteur simple (single-thread), bon IDS, IPS complexe. SURICATA: open source AGPL, moteur moderne (multi-thread)=PLUS RAPIDE, IPS natif puissant, détection avancée. POURQUOI Suricata sur pfSense: 1) Meilleure perf (multi-cores). 2) IPS efficace. 3) Open source. 4) Moderne (développement actif). 5) pfSense l'adopté." },
+            { chapter: "ids", type: "Concept", question: "Pourquoi pas IDS/IPS seul sans pare-feu derrière?", hint: "Rôles complémentaires, stateful", solution: "LIMITATION IDS/IPS seul: 1) Pas filtrage basique: beaucoup CPU. 2) Pas gestion session: IDS/IPS analyse TOUT. Pare-feu crée table état, IDS/IPS se concentre contenu. 3) Pas blocage précoce: pare-feu rapide IP/port, IDS/IPS après. 4) Pas NAT/VPN. CONCLUSION: Pare-feu+IDS/IPS=complémentaires. Pare-feu EN LIGNE avec IDS/IPS INTÉGRÉ=meilleur." },
+            { chapter: "ids", type: "Scénario Global", question: "Attaquant pénètre réseau. ACL, Pare-feu, IDS/IPS bloquent comment? (Défense profondeur)", hint: "Plusieurs couches protection", solution: "COUCHE 1 ACL: scan ports aléatoires. ACL bloque basiquement. COUCHE 2 PARE-FEU: connexion HTTP. Autorise mais crée table état. COUCHE 3 IDS/IPS: injection SQL dans HTTP. Détecte signature/anomalie SQL. IPS BLOQUE. RÉSULTAT: Attaquant stoppé complètement. Données safe. IP bannit. Incident journalisé détaillé. MORALE: Trois technologies travaillent ENSEMBLE. Aucune ne suffit seule." }
+        ];
+
+        let currentIdx = 0;
+        let filteredQs = questionsData;
+
+        function show(idx) {
+            const container = document.getElementById("questionsContainer");
+            const endScreen = document.getElementById("endScreen");
+
+            if (idx >= filteredQs.length) {
+                endScreen.classList.add("show");
+                container.innerHTML = "";
+                return;
+            }
+            
+            endScreen.classList.remove("show");
+            const q = filteredQs[idx];
+            const chapterLabel = q.chapter === 'acl' ? '🛡️ ACL' : q.chapter === 'firewall' ? '🔥 Pare-feu' : '🚨 IDS/IPS';
+            
+            const html = `
+                <div class="question-card active">
+                    <div class="question-number">Question ${idx + 1} sur ${filteredQs.length}</div>
+                    <span class="question-chapter ${q.chapter}">${chapterLabel}</span>
+                    <span class="question-type">${q.type}</span>
+                    ${q.hint ? `<div class="question-hint">💡 Indice : ${q.hint}</div>` : ''}
+                    <div class="question-text">${q.question}</div>
+                    <div class="solution-container">
+                        <button class="solution-btn" onclick="toggleSol(this)">Afficher la solution →</button>
+                        <div class="solution-content">
+                            <div class="solution-title">✅ Solution :</div>
+                            <div class="solution-text">${q.solution}</div>
+                        </div>
+                    </div>
+                    <div class="nav-buttons">
+                        <button class="nav-btn prev" ${idx === 0 ? 'disabled' : ''} onclick="prev()">← Précédent</button>
+                        <button class="nav-btn next" ${idx === filteredQs.length - 1 ? 'disabled' : ''} onclick="next()">Suivant →</button>
+                    </div>
+                </div>
+            `;
+            
+            container.innerHTML = html;
+            updateUI();
+            window.scrollTo(0, 0);
+        }
+
+        function toggleSol(btn) {
+            const sol = btn.nextElementSibling;
+            sol.classList.toggle("show");
+            btn.textContent = sol.classList.contains("show") ? "Masquer la solution ↑" : "Afficher la solution →";
+        }
+
+        function next() { 
+            if (currentIdx < filteredQs.length - 1) { 
+                currentIdx++; 
+                show(currentIdx); 
+            } 
+        }
+        
+        function prev() { 
+            if (currentIdx > 0) { 
+                currentIdx--; 
+                show(currentIdx); 
+            } 
+        }
+
+        function filter(f, targetBtn) {
+            document.querySelectorAll(".filter-btn").forEach(b => b.classList.remove("active"));
+            targetBtn.classList.add("active");
+            
+            filteredQs = f === 'all' ? questionsData : questionsData.filter(q => q.chapter === f);
+            currentIdx = 0;
+            show(0);
+        }
+
+        function updateUI() {
+            const total = filteredQs.length;
+            const p = total > 0 ? ((currentIdx + 1) / total) * 100 : 0;
+            document.getElementById('progressFill').style.width = p + '%';
+            document.getElementById('currentQuestion').textContent = total > 0 ? currentIdx + 1 : 0;
+            document.getElementById('totalQuestions').textContent = total;
+            document.getElementById('currentNum').textContent = total > 0 ? currentIdx + 1 : 0;
+            document.getElementById('percent').textContent = Math.round(p) + '%';
+        }
+
+        document.querySelectorAll(".filter-btn").forEach(btn => {
+            btn.addEventListener("click", function() { 
+                filter(this.getAttribute("data-filter"), this); 
+            });
+        });
+
+        document.getElementById('restartBtn').addEventListener('click', function() {
+            location.reload();
+        });
+
+        show(0);
+    </script>
+</body>
+</html>
